@@ -17,7 +17,9 @@
 #include "kfontsettingsdata.h"
 #include "khintssettings.h"
 #include "kiodelegate.h"
+#if WITH_WAYLAND
 #include "kwaylandintegration.h"
+#endif
 #include "x11integration.h"
 
 #include <QApplication>
@@ -54,7 +56,9 @@ KdePlatformTheme::KdePlatformTheme()
 
     // explicitly not KWindowSystem::isPlatformWayland to not include the kwin process
     if (QGuiApplication::platformName() == QLatin1String("wayland")) {
+#if WITH_WAYLAND
         m_kwaylandIntegration.reset(new KWaylandIntegration(this));
+#endif
     }
 
 #if WITH_X11
@@ -346,6 +350,7 @@ QPlatformDialogHelper *KdePlatformTheme::createPlatformDialogHelper(QPlatformThe
             creatingColorDialog = false;
             return dialog;
         }
+        [[fallthrough]];
     case QPlatformTheme::FontDialog:
     default:
         return nullptr;
@@ -431,4 +436,3 @@ bool KdePlatformTheme::checkIfThemeExists(const QString &themePath)
     return false;
 }
 
-#include "kdeplatformtheme.moc"

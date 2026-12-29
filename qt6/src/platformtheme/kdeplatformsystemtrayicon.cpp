@@ -9,6 +9,7 @@
 #include <QApplication>
 #include <QIcon>
 #include <QMenu>
+#include <QMetaType>
 #include <QRect>
 #include <kstatusnotifieritem.h>
 
@@ -16,9 +17,9 @@
 
 SystemTrayMenu::SystemTrayMenu()
     : QPlatformMenu()
-    , m_enabled(QVariant::Bool)
-    , m_visible(QVariant::Bool)
-    , m_separatorsCollapsible(QVariant::Bool)
+    , m_enabled(QMetaType::fromType<bool>())
+    , m_visible(QMetaType::fromType<bool>())
+    , m_separatorsCollapsible(QMetaType::fromType<bool>())
     , m_tag(0)
 {
 }

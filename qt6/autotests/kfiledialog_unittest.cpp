@@ -132,7 +132,7 @@ private Q_SLOTS:
     {
         QTemporaryFile tempFile(m_tempDir.path() + "/kfiledialogtest_XXXXXX");
         tempFile.setAutoRemove(true);
-        tempFile.open();
+        QVERIFY(tempFile.open());
         QString tempName = tempFile.fileName();
         QUrl url = QUrl::fromLocalFile(tempName);
         int idx = tempName.lastIndexOf('/');
@@ -150,7 +150,7 @@ private Q_SLOTS:
     {
         QObject lambdaGuard;
         QTemporaryFile tempFile(m_tempDir.path() + "/kfiledialogtest_XXXXXX");
-        tempFile.open();
+        QVERIFY(tempFile.open());
         const QString tempName = tempFile.fileName();
         const QUrl url = QUrl::fromLocalFile(tempName);
 
@@ -159,9 +159,12 @@ private Q_SLOTS:
         // to the QFileDialog object, so instead we hook to a signal
         KFileWidget::OperationMode saveFileOperationMode = KFileWidget::Other;
         connect(qApp, &QGuiApplication::focusWindowChanged, &lambdaGuard, [&saveFileOperationMode] {
-            KFileWidget *fileWidget = findFileWidget();
-            saveFileOperationMode = fileWidget->operationMode();
-            qApp->activeWindow()->close();
+            if (KFileWidget *fileWidget = findFileWidget()) {
+                saveFileOperationMode = fileWidget->operationMode();
+            }
+            if (QWidget *win = qApp->activeWindow()) {
+                win->close();
+            }
         });
 
         QFileDialog::getSaveFileUrl(nullptr, QString(), url);
@@ -277,6 +280,7 @@ private Q_SLOTS:
         QFETCH(QFileDialog::FileMode, qtFileMode);
         QFETCH(KFile::Modes, kdeFileMode);
         QFETCH(bool, usingDirDialog);
+        Q_UNUSED(usingDirDialog);
         QFileDialog dialog;
         dialog.setFileMode(qtFileMode);
         dialog.show();
@@ -303,7 +307,7 @@ private Q_SLOTS:
 
         QTemporaryFile tempFile(m_tempDir.path() + "/kfiledialogtest_XXXXXX");
         tempFile.setAutoRemove(true);
-        tempFile.open();
+        QVERIFY(tempFile.open());
         QString tempName = tempFile.fileName();
         tempFile.close();
         int idx = tempName.lastIndexOf('/');

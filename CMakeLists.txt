@@ -33,8 +33,11 @@ include(KDEClangFormat)
 include(KDEGitCommitHooks)
 include(ECMDeprecationSettings)
 
-find_package(Wayland 1.9 REQUIRED Client)
-find_package(PlasmaWaylandProtocols 1.6.0 CONFIG REQUIRED)
+option(WITH_WAYLAND "Build platformtheme with Wayland support" ON)
+if(WITH_WAYLAND)
+    find_package(Wayland 1.9 REQUIRED Client)
+    find_package(PlasmaWaylandProtocols 1.6.0 CONFIG REQUIRED)
+endif()
 
 option(BUILD_QT5 "Build for Qt5" ON)
 option(BUILD_QT6 "Build for Qt6" ON)

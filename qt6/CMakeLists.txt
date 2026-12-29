@@ -3,7 +3,11 @@ set(QT_MAJOR_VERSION 6)
 include(KDEInstallDirs6)
 include(KDECMakeSettings)
 
-find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED Widgets DBus QuickControls2 WaylandClient)
+set(_qt6_comps Widgets DBus QuickControls2)
+if(WITH_WAYLAND)
+    list(APPEND _qt6_comps WaylandClient)
+endif()
+find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED ${_qt6_comps})
 
 find_package(Qt6GuiPrivate ${QT_MIN_VERSION} REQUIRED NO_MODULE)
 

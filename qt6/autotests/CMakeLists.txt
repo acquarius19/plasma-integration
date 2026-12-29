@@ -43,12 +43,13 @@ macro(FRAMEWORKINTEGRATION_TESTS _testname)
         KF6::StatusNotifierItem
         KF6::WindowSystem
         KF6::GuiAddons
-        Qt6::WaylandClient
-        Wayland::Client
         KF6::ColorScheme
     )
     if(WITH_X11)
         target_link_libraries(${_testname}6 X11::Xcursor XCB::XCB)
+    endif()
+    if(WITH_WAYLAND)
+        target_link_libraries(${_testname}6 Qt6::WaylandClient Wayland::Client)
     endif()
 endmacro()
 
@@ -60,11 +61,13 @@ frameworkintegration_tests(
 )
 set(wayland_interfaces)
 
-qt6_generate_wayland_protocol_client_sources(kdeplatformtheme_unittest6
-    PRIVATE_CODE
-    FILES
-      ${PLASMA_WAYLAND_PROTOCOLS_DIR}/server-decoration-palette.xml
-)
+if(WITH_WAYLAND)
+    qt6_generate_wayland_protocol_client_sources(kdeplatformtheme_unittest6
+        PRIVATE_CODE
+        FILES
+          ${PLASMA_WAYLAND_PROTOCOLS_DIR}/server-decoration-palette.xml
+    )
+endif()
 
 target_sources(kdeplatformtheme_unittest6 PRIVATE
   ../src/platformtheme/kdeplatformtheme.cpp ../src/platformtheme/kdeplatformtheme.h
@@ -75,14 +78,12 @@ target_sources(kdeplatformtheme_unittest6 PRIVATE
   ../src/platformtheme/kdeplatformcolordialoghelper.cpp ../src/platformtheme/kdeplatformcolordialoghelper.h
   ../src/platformtheme/kdeplatformfiledialogbase.cpp
   ../src/platformtheme/kdeplatformsystemtrayicon.cpp ../src/platformtheme/kdeplatformsystemtrayicon.h
-  ../src/platformtheme/kwaylandintegration.cpp ../src/platformtheme/kwaylandintegration.h
   ../src/platformtheme/qxdgdesktopportalfiledialog.cpp
   ../src/platformtheme/qdbusmenubarwrapper.h
   ../src/platformtheme/kiodelegate.cpp
   ../src/platformtheme/kioopenwith.cpp
   ../src/platformtheme/kioopenwithxdp.cpp
   ${dbus_interface}
-  ${wayland_interfaces}
 )
 # TODO KF6 Port D-Bus menu support
 target_compile_definitions(kdeplatformtheme_unittest6 PRIVATE -DKF6_TODO_DBUS_MENUBAR)
@@ -90,6 +91,13 @@ target_compile_definitions(kdeplatformtheme_unittest6 PRIVATE -DKF6_TODO_DBUS_ME
 if(WITH_X11)
   target_sources(kdeplatformtheme_unittest6 PRIVATE
     ../src/platformtheme/x11integration.cpp ../src/platformtheme/x11integration.h
+  )
+endif()
+
+if(WITH_WAYLAND)
+  target_sources(kdeplatformtheme_unittest6 PRIVATE
+    ../src/platformtheme/kwaylandintegration.cpp ../src/platformtheme/kwaylandintegration.h
+    ${wayland_interfaces}
   )
 endif()
 

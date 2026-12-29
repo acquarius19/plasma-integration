@@ -9,7 +9,6 @@ set(platformtheme_SRCS
     kdeplatformmessagedialoghelper.cpp kdeplatformmessagedialoghelper.h
     kdeplatformcolordialoghelper.cpp kdeplatformcolordialoghelper.h
     kdeplatformsystemtrayicon.cpp kdeplatformsystemtrayicon.h
-    kwaylandintegration.cpp kwaylandintegration.h
     main.cpp
     qxdgdesktopportalfiledialog.cpp
     qtquickrenderersettings.cpp
@@ -32,11 +31,13 @@ add_library(KDEPlasmaPlatformTheme6 MODULE)
 # TODO KF6 Port D-Bus menu support
 target_compile_definitions(KDEPlasmaPlatformTheme6 PRIVATE -DKF6_TODO_DBUS_MENUBAR)
 
-qt6_generate_wayland_protocol_client_sources(KDEPlasmaPlatformTheme6
-    PRIVATE_CODE
-    FILES
-        ${PLASMA_WAYLAND_PROTOCOLS_DIR}/server-decoration-palette.xml
-)
+if(WITH_WAYLAND)
+    qt6_generate_wayland_protocol_client_sources(KDEPlasmaPlatformTheme6
+        PRIVATE_CODE
+        FILES
+            ${PLASMA_WAYLAND_PROTOCOLS_DIR}/server-decoration-palette.xml
+    )
+endif()
 
 target_sources(KDEPlasmaPlatformTheme6 PRIVATE ${platformtheme_SRCS})
 
@@ -58,14 +59,17 @@ target_link_libraries(KDEPlasmaPlatformTheme6
         KF6::Notifications
         KF6::WindowSystem
         KF6::GuiAddons
-        Qt6::WaylandClient
-        Wayland::Client
 )
 
 target_link_libraries(KDEPlasmaPlatformTheme6 PRIVATE KF6::ColorScheme)
 
 if(WITH_X11)
     target_link_libraries(KDEPlasmaPlatformTheme6 PRIVATE X11::Xcursor XCB::XCB)
+endif()
+
+if(WITH_WAYLAND)
+    target_sources(KDEPlasmaPlatformTheme6 PRIVATE kwaylandintegration.cpp kwaylandintegration.h)
+    target_link_libraries(KDEPlasmaPlatformTheme6 PRIVATE Qt6::WaylandClient Wayland::Client)
 endif()
 
 set_target_properties(KDEPlasmaPlatformTheme6 PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/platformthemes/")

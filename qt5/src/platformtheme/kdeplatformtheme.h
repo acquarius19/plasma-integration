@@ -57,7 +57,9 @@ private:
 
     KHintsSettings *m_hints = nullptr;
     KFontSettingsData *m_fontsData = nullptr;
+#if defined(WITH_WAYLAND) && WITH_WAYLAND
     QScopedPointer<KWaylandIntegration> m_kwaylandIntegration;
+#endif
     QScopedPointer<X11Integration> m_x11Integration;
 };
 

@@ -247,10 +247,6 @@ void KHintsSettings::slotNotifyChange(int type, int arg)
         if (qobject_cast<QApplication *>(QCoreApplication::instance())) {
             QPalette palette = *m_palettes[QPlatformTheme::SystemPalette];
             QApplication::setPalette(palette);
-            // QTBUG QGuiApplication::paletteChanged() signal is only emitted by QGuiApplication
-            // so things like SystemPalette QtQuick item that use it won't notice a palette
-            // change when a QApplication which causes e.g. QML System Settings modules to not update
-            Q_EMIT qApp->paletteChanged(palette);
         } else if (qobject_cast<QGuiApplication *>(QCoreApplication::instance())) {
             QGuiApplication::setPalette(*m_palettes[QPlatformTheme::SystemPalette]);
         }
@@ -430,7 +426,9 @@ void KHintsSettings::loadPalettes()
     if (mUsePortal && mKdeGlobalsPortal.contains(QStringLiteral("org.kde.kdeglobals.Colors:View"))) {
         // Construct a temporary KConfig file containing color setting so we can create a KColorScheme from it
         QTemporaryFile file;
-        file.open();
+        if (!file.open()) {
+            return;
+        }
 
         KSharedConfigPtr tempConfig = KSharedConfig::openConfig(file.fileName(), KConfig::SimpleConfig);
         for (auto groupIt = mKdeGlobalsPortal.constBegin(); groupIt != mKdeGlobalsPortal.constEnd(); ++groupIt) {
